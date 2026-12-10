@@ -252,5 +252,20 @@ $("#boards").addEventListener("keydown", e=>{
   if(e.key==="Enter"||e.key===" "){ const tr=e.target.closest("tr.row"); if(tr){ e.preventDefault(); toggle(tr);} }
 });
 </script>
+<!-- sj-tour: 사용법 안내 (공용 /tour/tour.js) -->
+<script>
+window.SJ_TOUR={key:'samo-flow',
+pages:{main:{label:'사모펀드 수급',steps:[
+{sel:'#sum',k:'요약',h:'시장 전체 사모 순매수',p:'기준일 KOSPI·KOSDAQ 전체 사모펀드 순매수 합계(억원)입니다. 오른쪽 위에 기준일과 갱신 시각이 나옵니다.'},
+{sel:'#mkt',k:'시장',h:'시장 고르기',p:'KOSPI · KOSDAQ 순위를 바꿔 봅니다.'},
+{sel:'#win',k:'기간',h:'집계 기간',p:'1일 · 5일 · 20일 누적 순매수로 순위를 매깁니다. 5일·20일은 일별 순매수의 단순 합계입니다.'},
+{sel:'#q',k:'검색',h:'종목 검색',p:'종목명이나 코드로 순위표를 걸러 봅니다.'},
+{sel:'#boards .board',k:'순위',h:'순매수 · 순매도 순위표',p:'사모펀드가 많이 산 종목과 많이 판 종목을 나란히 봅니다. \'연속\'은 기준일부터 거꾸로 센 연속 순매수(+)·순매도(−) 일수입니다.'},
+{sel:'#boards tr.row',k:'상세',h:'종목 눌러 상세 보기',p:'종목 줄을 누르면 종가·매수/매도 금액·거래대금 대비 비율과 최근 거래일 사모 일별 순매수 막대그래프, 네이버 증권 링크가 펼쳐집니다.'},
+{sel:'.chartbox',k:'차트',h:'시장 일별 추이',p:'선택한 시장 전체의 사모 일별 순매수 합계(억원) 막대그래프입니다.'}
+]}}};
+</script>
+<script src="/tour/tour.js?v=1" defer></script>
+<!-- /sj-tour -->
 </body>
 </html>
