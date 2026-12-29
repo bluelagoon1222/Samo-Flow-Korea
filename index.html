@@ -5,12 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>사모·외국인·연기금 수급 CHECK · SJ Market Desk</title>
 <script>if(window.top!==window)document.documentElement.classList.add('in-hub')</script>
+<!-- 글꼴: 내부자 매매 CHECK 종목명과 같은 Noto Sans KR. 저장소 안 파일이라 사내망에서도 열린다 -->
+<link rel="stylesheet" href="fonts/noto-sans-kr.css">
 <style>
 /* 미래에셋 CI: 네이비 #043B72, 오렌지 #F58220. 글꼴은 시스템 기본(외부 글꼴·차트 CDN은 사내망에서 막힌다) */
 :root{--navy:#043B72;--navy2:#0B4F92;--or:#F58220;--orInk:#A3460B;--ink:#1B2430;--sub:#5B6670;--line:#DDE2E8;--soft:#EEF2F7;--bg:#F4F6F9;
   --up:#D6202A;--dn:#1D5FD1;--upbg:#FDECEC;--dnbg:#EAF1FC;
   --c0:#F58220;--c1:#043B72;--c2:#1E7B4B;
-  --font:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",dotum,sans-serif}
+  --font:"Noto Sans KR","Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",dotum,sans-serif}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--font);word-break:keep-all;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}
@@ -37,20 +39,32 @@ h2 small{display:inline-block;font-size:14px;color:var(--sub);font-weight:400;ma
 .card.on{border-color:var(--cc);box-shadow:0 0 0 1px var(--cc)}
 .card .t{display:block;font-size:14px;color:var(--sub)}
 .card .n{display:block;font-size:26px;font-weight:800;line-height:1.3}
-.ctrl{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-bottom:12px}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;justify-content:center;margin-bottom:12px}
 .ctrl .lb{font-size:14px;color:var(--sub);font-weight:700;margin-right:-4px}
+/* 주체 고르기: 크게, 가운데, 눈에 띄게 */
+.viewbox{margin:6px auto 14px;max-width:860px;text-align:center}
+.viewbox .lb{display:block;font-size:15px;font-weight:700;color:var(--navy);margin-bottom:8px}
+#view{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;border:2px solid var(--navy);border-radius:14px;box-shadow:0 3px 10px rgba(4,59,114,.12)}
+#view button{min-height:60px;padding:6px 8px;font-size:19px;font-weight:800;line-height:1.3}
+#view button+button{border-left:2px solid var(--navy)}
+#view button.ov{font-size:17px}
+#view button.ov small{display:block;font-size:13px;font-weight:700;opacity:.85}
 .seg{display:inline-flex;flex-wrap:wrap;border:1.5px solid var(--navy);border-radius:10px;overflow:hidden;background:#fff}
 .seg button{border:0;background:#fff;color:var(--navy);min-height:44px;padding:0 14px;font:inherit;font-size:16px;cursor:pointer}
 .seg button+button{border-left:1px solid var(--navy)}
 .seg button[aria-pressed="true"]{background:var(--navy);color:#fff;font-weight:800}
 .seg button.ov[aria-pressed="true"]{background:var(--or);color:#fff}
-.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:-2px 0 12px;padding:10px 12px;background:#FFF6EF;border:1px solid #F7C9A8;border-radius:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;text-align:center;max-width:860px;margin:-4px auto 14px;padding:10px 12px;background:#FFF6EF;border:1px solid #F7C9A8;border-radius:10px}
 .chips .lb{font-size:15px;color:var(--orInk);font-weight:700}
-.chip{min-height:44px;padding:0 14px;border-radius:999px;border:2px solid var(--cc);background:#fff;color:var(--cc);font:inherit;font-weight:800;cursor:pointer}
+.chip{min-height:48px;padding:0 18px;font-size:17px;border-radius:999px;border:2px solid var(--cc);background:#fff;color:var(--cc);font:inherit;font-weight:800;cursor:pointer}
 .chip[aria-pressed="true"]{background:var(--cc);color:#fff}
 .chips .hint{font-size:14px;color:var(--sub)}
 button:focus-visible,input:focus-visible,tr.row:focus-visible{outline:3px solid var(--or);outline-offset:1px}
-input[type=search]{flex:1 1 180px;min-width:0;min-height:44px;padding:0 12px;border:1.5px solid var(--line);border-radius:10px;font:inherit;font-size:16px}
+/* 종목 검색: 굵은 테두리와 돋보기로 잘 보이게 */
+.search{position:relative;flex:1 1 260px;min-width:0;max-width:420px}
+.search:before{content:"🔍";position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:18px;pointer-events:none}
+input[type=search]{width:100%;min-height:52px;padding:0 14px 0 44px;border:2px solid var(--navy);border-radius:12px;background:#fff;color:var(--ink);font:inherit;font-size:17px;font-weight:500;box-shadow:0 2px 8px rgba(4,59,114,.10)}
+input[type=search]::placeholder{color:#55606B;opacity:1}
 .boards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
 .boards.single{grid-template-columns:minmax(0,1fr)}
 .board{min-width:0;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
@@ -64,7 +78,8 @@ th{background:var(--soft);color:var(--navy);font-weight:800;font-size:14px;paddi
 td{padding:9px 6px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;font-size:16px}
 th.rk,td.rk{text-align:center;width:34px}
 th.l,td.l{text-align:left}
-td.nm{max-width:0;width:40%;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+td.nm{max-width:0;width:40%;overflow:hidden;text-overflow:ellipsis;font-weight:500;color:var(--ink)}
+td,.card .n,.dgrid b{font-variant-numeric:tabular-nums}
 td.nm .code{color:var(--sub);font-size:13px;font-weight:400;margin-left:5px}
 tr.row{cursor:pointer}
 tr.row:hover td{background:#FAFBFC}
@@ -115,6 +130,11 @@ footer{border-top:1px solid var(--line);padding:16px 0 28px;color:var(--sub);fon
   th,td{padding:8px 5px}
   td{font-size:15px}
   .tg i{width:20px;height:20px;font-size:12px}
+  #view button{min-height:58px;font-size:17px;padding:6px 4px}
+  #view button.ov{font-size:16px}
+  #view button.ov small{font-size:12px}
+  .chip{padding:0 14px;font-size:16px}
+  .search{flex-basis:100%;max-width:none}
 }
 </style>
 </head>
@@ -123,7 +143,7 @@ footer{border-top:1px solid var(--line);padding:16px 0 28px;color:var(--sub);fon
   <a class="home" href="https://bluelagoon1222.github.io/" target="_top" title="SJ Market Desk 홈" aria-label="SJ Market Desk 홈">🏠</a>
   <div class="tx">
     <h1>사모·외국인·연기금 수급 CHECK</h1>
-    <p>KRX 투자자별 종목 순매수 순위와 여러 주체가 함께 사는 종목(겹침 강도)</p>
+    <p>KRX 투자자별 종목 순매수 순위와 여러 주체가 함께 사고판 종목(동반 순매수·순매도)</p>
     <div class="meta" id="meta">불러오는 중…</div>
   </div>
 </div></header>
@@ -134,14 +154,14 @@ footer{border-top:1px solid var(--line);padding:16px 0 28px;color:var(--sub);fon
 
   <section class="cards" id="cards" aria-label="투자자별 시장 전체 순매수 합계"></section>
 
-  <div class="ctrl" id="ctrl1">
-    <span class="lb">보기</span>
+  <div class="viewbox" id="ctrl1">
+    <span class="lb">무엇을 볼까요?</span>
     <div class="seg" id="view" role="group" aria-label="투자자 고르기">
-      <button aria-pressed="false" data-v="0">사모</button><button aria-pressed="false" data-v="1">외국인</button><button aria-pressed="false" data-v="2">연기금</button><button class="ov" aria-pressed="true" data-v="ov">겹침</button>
+      <button aria-pressed="false" data-v="0">사모</button><button aria-pressed="false" data-v="1">외국인</button><button aria-pressed="false" data-v="2">연기금</button><button class="ov" aria-pressed="true" data-v="ov">동반<small>순매수·순매도</small></button>
     </div>
   </div>
-  <div class="chips" id="chips" role="group" aria-label="겹쳐 볼 주체">
-    <span class="lb">겹쳐 볼 주체</span>
+  <div class="chips" id="chips" role="group" aria-label="함께 볼 주체">
+    <span class="lb">함께 볼 주체</span>
     <button class="chip" style="--cc:var(--c0)" aria-pressed="true" data-i="0">사모</button>
     <button class="chip" style="--cc:var(--c1)" aria-pressed="true" data-i="1">외국인</button>
     <button class="chip" style="--cc:var(--c2)" aria-pressed="true" data-i="2">연기금</button>
@@ -150,8 +170,8 @@ footer{border-top:1px solid var(--line);padding:16px 0 28px;color:var(--sub);fon
   <div class="ctrl" id="ctrl2">
     <div class="seg" id="mkt" role="group" aria-label="시장"><button aria-pressed="true" data-v="KOSPI">KOSPI</button><button aria-pressed="false" data-v="KOSDAQ">KOSDAQ</button></div>
     <div class="seg" id="win" role="group" aria-label="기간"><button aria-pressed="true" data-v="1">1일</button><button aria-pressed="false" data-v="5">5일</button><button aria-pressed="false" data-v="20">20일</button></div>
-    <div class="seg" id="sort" role="group" aria-label="겹침 정렬"><button aria-pressed="true" data-v="str">강도순</button><button aria-pressed="false" data-v="amt">금액순</button></div>
-    <input type="search" id="q" placeholder="종목명·코드 검색" aria-label="종목 검색">
+    <div class="seg" id="sort" role="group" aria-label="동반 정렬"><button aria-pressed="true" data-v="str">강도순</button><button aria-pressed="false" data-v="amt">금액순</button></div>
+    <div class="search"><input type="search" id="q" placeholder="종목명 또는 코드로 찾기" aria-label="종목 검색"></div>
   </div>
 
   <div class="boards" id="boards"><p class="empty">데이터를 불러오는 중입니다.</p></div>
@@ -162,16 +182,17 @@ footer{border-top:1px solid var(--line);padding:16px 0 28px;color:var(--sub);fon
     <div class="svgbox" id="chart" role="img" aria-label="시장 전체 일별 순매수 합계 막대그래프"></div>
   </section>
 
-  <h2>겹침 강도 계산법 <small>숫자를 읽는 법</small></h2>
+  <h2>동반 강도 계산법 <small>숫자를 읽는 법</small></h2>
   <div class="method" id="method">
     <table>
-      <tr><th>겹침</th><td>고른 주체 가운데 같은 기간(1·5·20일)에 순매수한 곳의 수. <b>사</b>·<b>외</b>·<b>연</b> 칸이 색으로 채워지면 그 주체가 순매수(순매도 표에서는 순매도)했다는 뜻 [계산값]</td></tr>
-      <tr><th>강도(%)</th><td>함께 순매수한 주체들의 순매수대금 합계 ÷ 같은 기간 그 종목의 KRX 거래대금 × 100. 그 종목 거래 중 몇 %를 그 주체들이 함께 사들였는지를 뜻함(거래대금은 한쪽 방향 체결 금액이라 이론상 100%를 넘지 않음) [계산값]</td></tr>
-      <tr><th>순서</th><td>겹침 수가 많은 종목이 먼저. 겹침 수가 같으면 <b>강도순</b>은 강도가 높은 종목, <b>금액순</b>은 합계(억원)가 큰 종목이 먼저. 강도순에서는 함께 산(판) 금액 합계가 10억원 미만인 종목을 빼서 거래가 아주 적은 종목이 위를 차지하지 않게 함</td></tr>
+      <tr><th>동반 순매수·순매도</th><td>고른 주체 가운데 두 곳 이상이 같은 기간(1·5·20일)에 함께 순매수한 종목(왼쪽 표)과 함께 순매도한 종목(오른쪽 표)</td></tr>
+      <tr><th>주체</th><td><b>사</b>·<b>외</b>·<b>연</b> 칸이 색으로 채워지면 그 주체가 순매수(순매도 표에서는 순매도)했다는 뜻. 채워진 칸 수가 동반 주체 수 [계산값]</td></tr>
+      <tr><th>동반매수·동반매도 강도(%)</th><td>함께 순매수(순매도)한 주체들의 순매수대금 합계 ÷ 같은 기간 그 종목의 KRX 거래대금 × 100. 그 종목 거래 중 몇 %를 그 주체들이 함께 사들였는지(팔았는지)를 뜻함(거래대금은 한쪽 방향 체결 금액이라 이론상 100%를 넘지 않음) [계산값]</td></tr>
+      <tr><th>순서</th><td>동반 주체 수가 많은 종목이 먼저. 수가 같으면 <b>강도순</b>은 강도가 높은 종목, <b>금액순</b>은 합계(억원)가 큰 종목이 먼저. 강도순에서는 함께 산(판) 금액 합계가 10억원 미만인 종목을 빼서 거래가 아주 적은 종목이 위를 차지하지 않게 함</td></tr>
       <tr><th>동반 연속</th><td>기준일부터 거꾸로 세어, 고른 주체 중 두 곳 이상이 같은 날 함께 순매수(순매도)한 날이 며칠 이어졌는지 [계산값]</td></tr>
       <tr><th>합계(억원)</th><td>함께 순매수(순매도)한 주체들의 순매수대금 합계</td></tr>
     </table>
-    <span class="na">강도는 거래대금 대비 비율이라 거래가 적은 종목에서 크게 나올 수 있습니다. 합계(억원)를 함께 보세요.</span>
+    <span class="na">동반 강도는 거래대금 대비 비율이라 거래가 적은 종목에서 크게 나올 수 있습니다. 합계(억원)를 함께 보세요.</span>
   </div>
 
   <h2>같이 볼 페이지</h2>
@@ -245,7 +266,7 @@ seg("#view","view",syncChips); seg("#mkt","mkt"); seg("#win","win"); seg("#sort"
 $("#chips").addEventListener("click",e=>{
   const b=e.target.closest(".chip"); if(!b) return;
   const i=+b.dataset.i;
-  if(st.sel[i] && selIdx().length<=2){ $("#chipHint").textContent="겹침은 두 곳 이상 골라야 볼 수 있습니다."; return; }
+  if(st.sel[i] && selIdx().length<=2){ $("#chipHint").textContent="동반 순매수·순매도는 두 곳 이상 골라야 볼 수 있습니다."; return; }
   st.sel[i]=!st.sel[i]; b.setAttribute("aria-pressed",String(st.sel[i]));
   $("#chipHint").textContent="두 곳 이상 고르면 함께 순매수·순매도한 종목을 봅니다.";
   st.open=null; render();
@@ -305,12 +326,13 @@ function tags(r, side, ids){
 function lead(){
   const rows=D.markets[st.mkt].rows, ids=selIdx(), names=ids.map(i=>INV[i]).join("·");
   if(st.view==="ov"){
-    const b=rows.map(r=>[r,ovInfo(r,1)]).filter(x=>x[1].n>=2);
-    const full=b.filter(x=>x[1].n===ids.length);
-    const top=full.filter(x=>Math.abs(x[1].sum)>=MINSUM).sort((x,y)=>(y[1].str??-1)-(x[1].str??-1))[0];
-    $("#lead").innerHTML=`<b>결론</b>: ${st.mkt} ${winLabel()} 기준, ${esc(names)} ${ids.length}곳이 모두 순매수한 종목은 <b>${full.length}개</b>`+
-      (top?`이고 강도 1위(합계 10억원 이상)는 <b>${esc(top[0][1])}</b>(거래대금의 ${fmt(top[1].str,1)}%, 합계 ${eok(top[1].sum)}억원)입니다.`:"입니다.")+
-      (ids.length>2?` 2곳 이상 겹친 종목은 ${b.length}개입니다.`:"");
+    const side=s=>{const b=rows.map(r=>[r,ovInfo(r,s)]).filter(x=>x[1].n>=2), full=b.filter(x=>x[1].n===ids.length);
+      return {b, full, top:full.filter(x=>Math.abs(x[1].sum)>=MINSUM).sort((x,y)=>(y[1].str??-1)-(x[1].str??-1))[0]}};
+    const B=side(1), S=side(-1), all3=ids.length>2?"모두 ":"함께 ";
+    const tp=(o,w)=>o?` (${w} 강도 1위 <b>${esc(o[0][1])}</b>, 거래대금의 ${fmt(o[1].str,1)}%, 합계 ${eok(o[1].sum)}억원)`:"";
+    $("#lead").innerHTML=`<b>결론</b>: ${st.mkt} ${winLabel()} 기준, ${esc(names)} ${ids.length}곳이 ${all3}순매수한 종목은 <b>${B.full.length}개</b>${tp(B.top,"동반매수")}, `+
+      `${all3}순매도한 종목은 <b>${S.full.length}개</b>${tp(S.top,"동반매도")}입니다.`+
+      (ids.length>2?` 2곳 이상으로 넓히면 동반 순매수 ${B.b.length}개 · 동반 순매도 ${S.b.length}개입니다.`:"");
   } else {
     const i=+st.view, list=rows.filter(r=>na(r,i)>0).sort((a,b)=>na(b,i)-na(a,i)), t=list[0];
     const both=list.slice(0,TOPN).filter(r=>[0,1,2].filter(k=>k!==i&&na(r,k)>0).length===2).length;
@@ -350,7 +372,7 @@ function board(cls,title,head,body){
   return `<section class="board ${cls}"><h3>${title}</h3><div class="scroll"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div></section>`;
 }
 const HS='<th class="rk">#</th><th class="l">종목</th><th>순매수(억)</th><th>연속</th><th>함께</th>';
-const HO='<th class="rk">#</th><th class="l">종목</th><th>겹침</th><th>강도(%)</th><th>합계(억)</th><th>동반<br>연속</th>';
+const HO=w=>`<th class="rk">#</th><th class="l">종목</th><th>주체</th><th>${w}<br>강도(%)</th><th>합계(억)</th><th>동반<br>연속</th>`;
 const NONE='<tr><td colspan="6" class="empty">해당 종목이 없습니다.</td></tr>';
 
 function render(){
@@ -365,15 +387,15 @@ function render(){
     if(q){
       const f=all.filter(match).map(r=>{const p=ovInfo(r,1),n=ovInfo(r,-1);return p.n>=n.n?{r,o:p,s:1}:{r,o:n,s:-1}}).sort(rank).slice(0,50);
       box.className="boards single";
-      box.innerHTML=board("find",`${st.mkt} 검색 결과 · ${f.length}종목 · ${winLabel()} · 많이 겹친 방향 기준`,HO,
+      box.innerHTML=board("find",`${st.mkt} 검색 결과 · ${f.length}종목 · ${winLabel()} · 동반 주체가 많은 방향 기준`,HO("동반"),
         f.map(x=>ovRow("",x.r,x.o,x.s,false)).join("")||NONE);
     } else {
       const top=side=>all.map(r=>({r,o:ovInfo(r,side)})).filter(x=>x.o.n>=2&&big(x)).sort(rank).slice(0,TOPN);
       const buy=top(1), sell=top(-1);
       box.className="boards";
       const how=st.sort==="amt"?"금액순":"강도순";
-      box.innerHTML=board("buy",`${st.mkt} 동반 순매수 · ${esc(nm)} · ${winLabel()} · ${how}`,HO,buy.map((x,k)=>ovRow(k+1,x.r,x.o,1,true)).join("")||NONE.replace("해당 종목이","두 곳 이상 겹친 종목이"))
-                   +board("sell",`${st.mkt} 동반 순매도 · ${esc(nm)} · ${winLabel()} · ${how}`,HO,sell.map((x,k)=>ovRow(k+1,x.r,x.o,-1,true)).join("")||NONE.replace("해당 종목이","두 곳 이상 겹친 종목이"));
+      box.innerHTML=board("buy",`${st.mkt} 동반 순매수 · ${esc(nm)} · ${winLabel()} · ${how}`,HO("동반매수"),buy.map((x,k)=>ovRow(k+1,x.r,x.o,1,true)).join("")||NONE.replace("해당 종목이","두 곳 이상 함께 사고판 종목이"))
+                   +board("sell",`${st.mkt} 동반 순매도 · ${esc(nm)} · ${winLabel()} · ${how}`,HO("동반매도"),sell.map((x,k)=>ovRow(k+1,x.r,x.o,-1,true)).join("")||NONE.replace("해당 종목이","두 곳 이상 함께 사고판 종목이"));
     }
   } else {
     const i=+st.view;
@@ -456,11 +478,11 @@ window.SJ_TOUR={key:'samo-flow',btn:'header.top .hd',btnStyle:'margin-left:auto;
 pages:{main:{label:'투자자 수급',steps:[
 {sel:'#lead',k:'결론',h:'① 한눈에 보는 결론',p:'고른 시장·기간 기준으로 여러 주체가 함께 산 종목 수와 강도 1위를 한 줄로 보여 줍니다. 기준일은 맨 위에 있습니다.'},
 {sel:'#cards',k:'합계',h:'② 주체별 시장 전체 순매수',p:'사모·외국인·연기금이 시장 전체에서 산 금액(+)과 판 금액(−)입니다. 기간 단추를 바꾸면 5일·20일 합계로 바뀝니다.'},
-{sel:'#view',k:'보기',h:'③ 주체 고르기',p:'사모·외국인·연기금을 누르면 그 주체의 순매수·순매도 순위를, <b>겹침</b>을 누르면 여러 주체가 함께 사고판 종목을 봅니다. 주체별 순위의 <b>함께</b> 칸은 나머지 두 주체도 같은 방향이었는지 색으로 보여 줍니다.'},
-{sel:'#chips',k:'겹침',h:'④ 겹쳐 볼 주체',p:'겹침에서 비교할 주체를 두 곳 이상 고릅니다. 예를 들어 외국인·연기금만 고르면 두 곳이 함께 산 종목만 봅니다.',when:function(){var c=document.querySelector('#chips');return !!c&&!c.hidden}},
-{sel:'#boards .board',k:'순위',h:'⑤ 겹침 표 읽는 법',p:'<b>사·외·연</b> 칸이 색으로 채워진 수가 겹침 수입니다. <b>강도</b>는 함께 산 금액이 그 종목 거래대금의 몇 %인지로, 높을수록 그 주체들의 매수가 거래에서 큰 몫을 차지했다는 뜻입니다. <b>강도순·금액순</b> 단추로 순서를 바꿀 수 있고, 강도순에서는 함께 산 금액이 10억원 미만인 종목은 뺍니다.'},
+{sel:'#view',k:'보기',h:'③ 주체 고르기',p:'사모·외국인·연기금을 누르면 그 주체의 순매수·순매도 순위를, <b>동반 순매수·순매도</b>를 누르면 두 곳 이상이 함께 사고판 종목을 봅니다. 주체별 순위의 <b>함께</b> 칸은 나머지 두 주체도 같은 방향이었는지 색으로 보여 줍니다.'},
+{sel:'#chips',k:'동반',h:'④ 함께 볼 주체',p:'동반 순매수·순매도에서 비교할 주체를 두 곳 이상 고릅니다. 예를 들어 외국인·연기금만 고르면 두 곳이 함께 산 종목만 봅니다.',when:function(){var c=document.querySelector('#chips');return !!c&&!c.hidden}},
+{sel:'#boards .board',k:'순위',h:'⑤ 동반 표 읽는 법',p:'왼쪽은 함께 순매수, 오른쪽은 함께 순매도한 종목입니다. <b>사·외·연</b> 칸이 색으로 채워진 수가 동반 주체 수입니다. <b>동반 강도</b>는 함께 사고판 금액이 그 종목 거래대금의 몇 %인지로, 높을수록 그 주체들의 매수가 거래에서 큰 몫을 차지했다는 뜻입니다. <b>강도순·금액순</b> 단추로 순서를 바꿀 수 있고, 강도순에서는 함께 산 금액이 10억원 미만인 종목은 뺍니다.'},
 {sel:'#boards tr.row',k:'상세',h:'⑥ 종목 눌러 상세 보기',p:'종목 줄을 누르면 주체별 순매수·거래대금 대비 비율·연속일과 최근 거래일 주체별 일별 순매수 막대그래프가 펼쳐집니다.'},
-{sel:'#method',k:'계산법',h:'⑦ 계산법과 한계',p:'겹침·강도·동반 연속을 어떻게 셌는지 적어 두었습니다. KRX 공표 순매수대금을 더하고 나눈 계산값이며, NXT(대체거래소) 체결분은 빠질 수 있습니다.'}
+{sel:'#method',k:'계산법',h:'⑦ 계산법과 한계',p:'동반 주체 수·동반 강도·동반 연속을 어떻게 셌는지 적어 두었습니다. KRX 공표 순매수대금을 더하고 나눈 계산값이며, NXT(대체거래소) 체결분은 빠질 수 있습니다.'}
 ]}}};
 </script>
 <script src="/tour/tour.js?v=7" defer></script>
