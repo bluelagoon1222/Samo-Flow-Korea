@@ -3,271 +3,467 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>사모펀드 수급 CHECK</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<title>사모·외국인·연기금 수급 CHECK · SJ Market Desk</title>
+<script>if(window.top!==window)document.documentElement.classList.add('in-hub')</script>
 <style>
-:root{
-  --orange:#F58220; --navy:#043B72; --ink:#1d2433; --sub:#5d6675; --line:#e3e6eb;
-  --bg:#ffffff; --panel:#f6f7f9; --up:#d6322c; --down:#1d5fd1; --upbg:#fdecec; --downbg:#eaf1fc;
-  box-sizing:border-box;
-  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
-}
-*,*:before,*:after{box-sizing:inherit}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--ink);
-  font-family:"Nanum Gothic","Apple SD Gothic Neo","Malgun Gothic",Dotum,sans-serif;font-size:17px;line-height:1.5}
-.wrap{max-width:1180px;margin:0 auto;padding:22px 16px 44px}
-header{border-bottom:3px solid var(--orange);padding-bottom:14px;margin-bottom:18px;
-  display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px}
-h1{margin:0;font-size:30px;font-weight:800;color:var(--navy);letter-spacing:-.5px}
-h1 small{display:block;font-size:15px;font-weight:400;color:var(--sub);letter-spacing:0;margin-top:4px}
-.asof{font-size:15px;color:var(--sub);text-align:right}
-.asof b{color:var(--ink);font-size:19px}
-.sum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}
-.sum div{background:var(--panel);border-left:4px solid var(--navy);padding:12px 16px}
-.sum span{display:block;font-size:15px;color:var(--sub)}
-.sum strong{font-size:26px;font-weight:800}
-.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
-.seg{display:inline-flex;border:1px solid var(--navy);border-radius:4px;overflow:hidden}
-.seg button{border:0;background:#fff;color:var(--navy);padding:8px 15px;font:inherit;font-size:17px;cursor:pointer}
+/* 미래에셋 CI: 네이비 #043B72, 오렌지 #F58220. 글꼴은 시스템 기본(외부 글꼴·차트 CDN은 사내망에서 막힌다) */
+:root{--navy:#043B72;--navy2:#0B4F92;--or:#F58220;--orInk:#A3460B;--ink:#1B2430;--sub:#5B6670;--line:#DDE2E8;--soft:#EEF2F7;--bg:#F4F6F9;
+  --up:#D6202A;--dn:#1D5FD1;--upbg:#FDECEC;--dnbg:#EAF1FC;
+  --c0:#F58220;--c1:#043B72;--c2:#1E7B4B;
+  --font:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",dotum,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--font);word-break:keep-all;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}
+a{color:var(--navy2)}
+.cw{max-width:1180px;margin:0 auto;padding:0 16px}
+header.top{background:var(--navy);color:#fff;padding:20px 0 16px;border-bottom:4px solid var(--or)}
+.hd{display:flex;gap:14px;align-items:flex-start}
+.hd .tx{min-width:0}
+.home{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.14);text-decoration:none;font-size:21px}
+.home:hover{background:rgba(255,255,255,.26)}
+.in-hub .home{display:none}
+h1{margin:0;font-size:29px;font-weight:800;line-height:1.3}
+header p{margin:5px 0 0;color:#C9D6EA}
+.meta{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:8px;font-size:14px;color:#C9D6EA}
+.meta b{color:#fff}
+main{padding:14px 0 30px}
+h2{font-size:20px;color:var(--navy);margin:24px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--navy)}
+h2 small{display:inline-block;font-size:14px;color:var(--sub);font-weight:400;margin-left:8px}
+.lead{margin:4px 0 12px;padding:12px 16px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--or);border-radius:8px;line-height:1.7}
+.lead b{color:var(--navy)}
+.warn{margin:10px 0;padding:10px 14px;border-radius:8px;background:#FFF6EF;border:1px solid #F7C9A8;color:var(--orInk)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.card{min-width:0;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px 16px;border-top:5px solid var(--cc,var(--line))}
+.card.on{border-color:var(--cc);box-shadow:0 0 0 1px var(--cc)}
+.card .t{display:block;font-size:14px;color:var(--sub)}
+.card .n{display:block;font-size:26px;font-weight:800;line-height:1.3}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-bottom:12px}
+.ctrl .lb{font-size:14px;color:var(--sub);font-weight:700;margin-right:-4px}
+.seg{display:inline-flex;flex-wrap:wrap;border:1.5px solid var(--navy);border-radius:10px;overflow:hidden;background:#fff}
+.seg button{border:0;background:#fff;color:var(--navy);min-height:44px;padding:0 14px;font:inherit;font-size:16px;cursor:pointer}
 .seg button+button{border-left:1px solid var(--navy)}
-.seg button[aria-pressed="true"]{background:var(--navy);color:#fff;font-weight:700}
-button:focus-visible,input:focus-visible,tr.row:focus-visible{outline:3px solid var(--orange);outline-offset:1px}
-input[type=search]{flex:1;min-width:160px;padding:8px 12px;border:1px solid var(--line);border-radius:4px;font:inherit;font-size:17px}
+.seg button[aria-pressed="true"]{background:var(--navy);color:#fff;font-weight:800}
+.seg button.ov[aria-pressed="true"]{background:var(--or);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:-2px 0 12px;padding:10px 12px;background:#FFF6EF;border:1px solid #F7C9A8;border-radius:10px}
+.chips .lb{font-size:15px;color:var(--orInk);font-weight:700}
+.chip{min-height:44px;padding:0 14px;border-radius:999px;border:2px solid var(--cc);background:#fff;color:var(--cc);font:inherit;font-weight:800;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--cc);color:#fff}
+.chips .hint{font-size:14px;color:var(--sub)}
+button:focus-visible,input:focus-visible,tr.row:focus-visible{outline:3px solid var(--or);outline-offset:1px}
+input[type=search]{flex:1 1 180px;min-width:0;min-height:44px;padding:0 12px;border:1.5px solid var(--line);border-radius:10px;font:inherit;font-size:16px}
 .boards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
 .boards.single{grid-template-columns:minmax(0,1fr)}
-.board h2{margin:0;font-size:19px;font-weight:800;padding:9px 12px}
-.board.buy h2{background:var(--upbg);color:var(--up)}
-.board.sell h2{background:var(--downbg);color:var(--down)}
-.board.find h2{background:var(--panel);color:var(--navy)}
-table{width:100%;border-collapse:collapse;font-size:17px}
-th{color:var(--sub);font-weight:700;font-size:15px;padding:8px 6px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
-td{padding:9px 6px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
-th:nth-child(1),td:nth-child(1){text-align:center;width:38px}
-th:nth-child(2),td:nth-child(2){text-align:left}
-td.nm{max-width:0;width:44%;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.board{min-width:0;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.board h3{margin:0;font-size:18px;font-weight:800;padding:10px 12px;line-height:1.4}
+.board.buy h3{background:var(--upbg);color:var(--up)}
+.board.sell h3{background:var(--dnbg);color:var(--dn)}
+.board.find h3{background:var(--soft);color:var(--navy)}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse}
+th{background:var(--soft);color:var(--navy);font-weight:800;font-size:14px;padding:8px 6px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 6px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;font-size:16px}
+th.rk,td.rk{text-align:center;width:34px}
+th.l,td.l{text-align:left}
+td.nm{max-width:0;width:40%;overflow:hidden;text-overflow:ellipsis;font-weight:700}
 td.nm .code{color:var(--sub);font-size:13px;font-weight:400;margin-left:5px}
 tr.row{cursor:pointer}
-tr.row:hover td{background:#fafbfc}
-tr.row.open td{background:#fff6ee}
-tr.row.open td.nm{color:var(--orange)}
+tr.row:hover td{background:#FAFBFC}
+tr.row.open td{background:#FFF6EE}
+tr.row.open td.nm{color:var(--orInk)}
 td.rk{color:var(--sub)}
-tbody tr.row:nth-child(-n+5) td.rk.top{color:var(--orange);font-weight:800}
+td.rk.top{color:var(--or);font-weight:800}
 td.key{font-weight:800}
-.up{color:var(--up)} .down{color:var(--down)}
-tr.detail td{background:#fff6ee;padding:12px 12px 14px;white-space:normal;text-align:left}
+.up{color:var(--up)} .dn{color:var(--dn)} .na{color:#8A939C}
+.tg{display:inline-flex;gap:3px;vertical-align:middle}
+.tg i{font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;font-size:12.5px;font-weight:800;border:1.5px solid #C7CDD4;color:#9AA2AB;background:#fff}
+.tg i.y{background:var(--cc);border-color:var(--cc);color:#fff}
+tr.detail td{background:#FFF6EE;padding:12px;white-space:normal;text-align:left}
 .dgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 12px;margin-bottom:10px}
-.dgrid div{font-size:14px;color:var(--sub)}
-.dgrid b{display:block;font-size:17px;color:var(--ink)}
-.dchart h3{font-size:15px;margin:2px 0 6px;color:var(--navy)}
-.dchart .cw{position:relative;height:190px;background:#fff;border:1px solid var(--line);padding:6px}
-.dlink{display:inline-block;margin-top:8px;font-size:14px;color:var(--navy)}
-.chartbox{border:1px solid var(--line);padding:12px;margin-top:22px}
-.chartbox h2{font-size:18px;margin:0 0 8px;color:var(--navy)}
-.chartwrap{position:relative;height:210px}
-.note{font-size:14px;color:var(--sub);margin-top:18px;line-height:1.75}
-.note b{color:var(--ink)}
-.empty{padding:28px 10px;text-align:center;color:var(--sub)}
+.dgrid div{min-width:0;font-size:14px;color:var(--sub)}
+.dgrid b{display:block;font-size:16px;color:var(--ink)}
+.dinv{width:100%;margin:4px 0 10px;background:#fff;border:1px solid var(--line)}
+.dinv th,.dinv td{font-size:14px;padding:6px}
+.svgbox{background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 6px 2px}
+.svgbox svg{display:block;width:100%;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--sub);margin:4px 2px}
+.legend span:before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--cc);margin-right:5px;vertical-align:-1px}
+.dlink{display:inline-flex;align-items:center;min-height:44px;font-size:15px;color:var(--navy2)}
+.chartbox{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:22px}
+.chartbox h2{margin-top:0;font-size:18px;border:0;padding:0}
+.method{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;font-size:15px;line-height:1.75}
+.method table{margin:6px 0 4px;border:1px solid var(--line)}
+.method th,.method td{white-space:normal;text-align:left;font-size:14px;padding:7px 8px}
+.method th{width:28%}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--navy);background:#fff;color:var(--navy);font:inherit;font-weight:700;cursor:pointer;text-decoration:none}
+.pair{display:flex;flex-wrap:wrap;gap:8px}
+.empty{padding:26px 10px;text-align:center;color:var(--sub);white-space:normal}
+footer{border-top:1px solid var(--line);padding:16px 0 28px;color:var(--sub);font-size:14px;line-height:1.75}
 @media (max-width:820px){
   .boards{grid-template-columns:minmax(0,1fr)}
   .dgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-@media (max-width:480px){
-  h1{font-size:25px}
-  .asof{text-align:left}
+@media (max-width:640px){
+  .hd{flex-wrap:wrap}
+  .hd .tx{flex:1 1 calc(100% - 58px)}
+  .in-hub .hd .tx{flex-basis:100%}
+  h1{font-size:23px}
+  h2 small{display:block;margin-left:0}
+  .cards{grid-template-columns:minmax(0,1fr)}
+  .card{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 8px;padding:10px 14px}
+  .card .n{font-size:21px}
   td.nm .code{display:none}
-  .sum{grid-template-columns:minmax(0,1fr)}
-  .sum strong{font-size:23px}
+  th,td{padding:8px 5px}
+  td{font-size:15px}
+  .tg i{width:20px;height:20px;font-size:12px}
 }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <h1>사모펀드 수급 CHECK<small>KRX 투자자구분 ‘사모’ 종목별 순매수·순매도 순위</small></h1>
-    <div class="asof">기준일 <b id="asof">-</b><br><span id="gen"></span></div>
-    <span class="today-visits" hidden>오늘 —명</span>
-</header>
+<header class="top"><div class="cw hd">
+  <a class="home" href="https://bluelagoon1222.github.io/" target="_top" title="SJ Market Desk 홈" aria-label="SJ Market Desk 홈">🏠</a>
+  <div class="tx">
+    <h1>사모·외국인·연기금 수급 CHECK</h1>
+    <p>KRX 투자자별 종목 순매수 순위와 여러 주체가 함께 사는 종목(겹침 강도)</p>
+    <div class="meta" id="meta">불러오는 중…</div>
+  </div>
+</div></header>
 
-  <section class="sum" id="sum"></section>
+<main class="cw">
+  <div id="warn"></div>
+  <div class="lead" id="lead">자료를 불러오는 중입니다.</div>
 
-  <div class="ctrl">
-    <div class="seg" id="mkt"><button aria-pressed="true" data-v="KOSPI">KOSPI</button><button aria-pressed="false" data-v="KOSDAQ">KOSDAQ</button></div>
-    <div class="seg" id="win"><button aria-pressed="true" data-v="1">1일</button><button aria-pressed="false" data-v="5">5일</button><button aria-pressed="false" data-v="20">20일</button></div>
+  <section class="cards" id="cards" aria-label="투자자별 시장 전체 순매수 합계"></section>
+
+  <div class="ctrl" id="ctrl1">
+    <span class="lb">보기</span>
+    <div class="seg" id="view" role="group" aria-label="투자자 고르기">
+      <button aria-pressed="false" data-v="0">사모</button><button aria-pressed="false" data-v="1">외국인</button><button aria-pressed="false" data-v="2">연기금</button><button class="ov" aria-pressed="true" data-v="ov">겹침</button>
+    </div>
+  </div>
+  <div class="chips" id="chips" role="group" aria-label="겹쳐 볼 주체">
+    <span class="lb">겹쳐 볼 주체</span>
+    <button class="chip" style="--cc:var(--c0)" aria-pressed="true" data-i="0">사모</button>
+    <button class="chip" style="--cc:var(--c1)" aria-pressed="true" data-i="1">외국인</button>
+    <button class="chip" style="--cc:var(--c2)" aria-pressed="true" data-i="2">연기금</button>
+    <span class="hint" id="chipHint">두 곳 이상 고르면 함께 순매수·순매도한 종목을 봅니다.</span>
+  </div>
+  <div class="ctrl" id="ctrl2">
+    <div class="seg" id="mkt" role="group" aria-label="시장"><button aria-pressed="true" data-v="KOSPI">KOSPI</button><button aria-pressed="false" data-v="KOSDAQ">KOSDAQ</button></div>
+    <div class="seg" id="win" role="group" aria-label="기간"><button aria-pressed="true" data-v="1">1일</button><button aria-pressed="false" data-v="5">5일</button><button aria-pressed="false" data-v="20">20일</button></div>
     <input type="search" id="q" placeholder="종목명·코드 검색" aria-label="종목 검색">
   </div>
 
   <div class="boards" id="boards"><p class="empty">데이터를 불러오는 중입니다.</p></div>
 
-  <section class="chartbox">
-    <h2 id="chartTitle">사모 일별 순매수 합계 (억원)</h2>
-    <div class="chartwrap"><canvas id="chart" aria-label="시장 전체 일별 사모 순매수 합계 막대 차트"></canvas></div>
+  <section class="chartbox" id="chartbox">
+    <h2 id="chartTitle">일별 순매수 합계 (억원)</h2>
+    <div class="legend" id="chartLegend"></div>
+    <div class="svgbox" id="chart" role="img" aria-label="시장 전체 일별 순매수 합계 막대그래프"></div>
   </section>
 
-  <p class="note">
-    <b>출처</b> KRX 정보데이터시스템 투자자별 거래실적(투자자구분: 사모) [확정: KRX 공표치]<br>
-    <b>사모</b> KRX 기관 7개 구분(금융투자·보험·투신·사모·은행·기타금융·연기금 등) 중 사모집합투자기구(PEF(Private Equity Fund, 사모투자펀드)·헤지펀드 등) 계좌 합산<br>
-    <b>5일·20일</b> 직전 N거래일 일별 순매수의 단순 합계 [계산값] · <b>연속</b> 기준일부터 거꾸로 센 연속 순매수(+)·순매도(−) 일수 [계산값]<br>
-    <b>거래대금 대비</b> 기준일 사모 순매수대금 ÷ 해당 종목 KRX 거래대금 [계산값, 1일 기준]<br>
-    <b>종목 클릭</b> 상세 수치와 해당 종목의 최근 20거래일 사모 일별 순매수 바그래프 표시<br>
-    <b>유의</b> NXT(넥스트레이드, 대체거래소) 체결분은 KRX 통계에 포함되지 않을 수 있음 [미확인] · 평일 18:30·익일 08:00 자동 갱신, 18시 이전 조회분은 18시 이후 재조회로 덮어씀
-  </p>
-</div>
+  <h2>겹침 강도 계산법 <small>숫자를 읽는 법</small></h2>
+  <div class="method" id="method">
+    <table>
+      <tr><th>겹침</th><td>고른 주체 가운데 같은 기간(1·5·20일)에 순매수한 곳의 수. <b>사</b>·<b>외</b>·<b>연</b> 칸이 색으로 채워지면 그 주체가 순매수(순매도 표에서는 순매도)했다는 뜻 [계산값]</td></tr>
+      <tr><th>강도(%)</th><td>함께 순매수한 주체들의 순매수대금 합계 ÷ 같은 기간 그 종목의 KRX 거래대금 × 100. 그 종목 거래 중 몇 %를 그 주체들이 함께 사들였는지를 뜻함(거래대금은 한쪽 방향 체결 금액이라 이론상 100%를 넘지 않음) [계산값]</td></tr>
+      <tr><th>순서</th><td>겹침 수가 많은 종목이 먼저, 겹침 수가 같으면 강도가 높은 종목이 먼저</td></tr>
+      <tr><th>동반 연속</th><td>기준일부터 거꾸로 세어, 고른 주체 중 두 곳 이상이 같은 날 함께 순매수(순매도)한 날이 며칠 이어졌는지 [계산값]</td></tr>
+      <tr><th>합계(억원)</th><td>함께 순매수(순매도)한 주체들의 순매수대금 합계</td></tr>
+    </table>
+    <span class="na">강도는 거래대금 대비 비율이라 거래가 적은 종목에서 크게 나올 수 있습니다. 합계(억원)를 함께 보세요.</span>
+  </div>
+
+  <h2>같이 볼 페이지</h2>
+  <nav class="pair" aria-label="같이 볼 페이지">
+    <a class="btn" href="https://bluelagoon1222.github.io/#/Credit-Loan-Korea" target="_top">📉 신용·대차 CHECK</a>
+    <a class="btn" href="https://bluelagoon1222.github.io/#/Insider-Korea" target="_top">🕵️ 내부자 매매 CHECK</a>
+    <a class="btn" href="https://bluelagoon1222.github.io/" target="_top">전체 목록</a>
+  </nav>
+</main>
+
+<footer><div class="cw">
+  <b>출처</b> KRX 정보데이터시스템 투자자별 거래실적(투자자구분: 사모·외국인·연기금 등) [확정: KRX 공표치] · 평일 18:30·익일 08:00 자동 갱신, 18시 이전 조회분은 18시 이후 다시 받아 덮어씀<br>
+  <b>사모</b> 사모집합투자기구(PEF(Private Equity Fund, 사모투자펀드)·헤지펀드 등) · <b>외국인</b> KRX '외국인'(등록 외국인 투자자, '기타외국인' 제외) · <b>연기금</b> KRX '연기금 등'(국민연금·공무원연금 등 연금·기금)<br>
+  <b>5일·20일</b> 직전 N거래일 일별 순매수의 단순 합계 · <b>연속</b> 기준일부터 거꾸로 센 연속 순매수(+)·순매도(−) 일수 [계산값] · 그래프는 백만원 단위 반올림<br>
+  <b>유의</b> NXT(넥스트레이드, 대체거래소) 체결분은 KRX 통계에 포함되지 않을 수 있음 [미확인]<br>
+  공시·공개 데이터를 정리한 참고자료이며 투자 권유가 아닙니다.
+</div></footer>
 
 <script>
-const EOK = 1e8, TOPN = 30;
-const st = {mkt:"KOSPI", win:"1", q:"", open:null};
-let D = null, chart = null, dchart = null;
-const $ = s => document.querySelector(s);
-const fmt = (v, d=0) => v==null ? "-" : v.toLocaleString("ko-KR",{minimumFractionDigits:d,maximumFractionDigits:d});
-const sgn = v => v>0 ? "up" : v<0 ? "down" : "";
-const eok = v => (v>0?"+":"") + fmt(v/EOK,1);
-const pm = (v,d=0) => v==null ? "-" : (v>0?"+":"") + fmt(v,d);
-const dfmt = d => `${d.slice(0,4)}.${d.slice(4,6)}.${d.slice(6)}`;
-const esc = s => String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const EOK=1e8, TOPN=30, STALE_DAYS=4;
+const INV=["사모","외국인","연기금"], SH=["사","외","연"], CC=["var(--c0)","var(--c1)","var(--c2)"], HEX=["#F58220","#043B72","#1E7B4B"];
+const st={view:"ov", sel:[true,true,true], mkt:"KOSPI", win:"1", q:"", open:null};
+let D=null;
+const $=s=>document.querySelector(s);
+const fmt=(v,d=0)=>v==null?"-":v.toLocaleString("ko-KR",{minimumFractionDigits:d,maximumFractionDigits:d});
+const sgn=v=>v>0?"up":v<0?"dn":"";
+const eok=v=>v==null?"-":(v>0?"+":"")+fmt(v/EOK,1);
+const pm=(v,d=0)=>v==null?"-":(v>0?"+":"")+fmt(v,d);
+const dfmt=d=>`${d.slice(0,4)}.${d.slice(4,6)}.${d.slice(6)}`;
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
-function seg(id, key){
-  $(id).addEventListener("click", e=>{
-    const b = e.target.closest("button"); if(!b) return;
-    $(id).querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed", String(x===b)));
-    st[key] = b.dataset.v; if(key==="mkt") st.open = null; render();
+/* 예전(사모만) 자료가 남아 있어도 화면이 깨지지 않게 v2 모양으로 바꾼다 */
+function normalize(j){
+  if(j.v===2) return j;
+  const c=k=>j.columns.indexOf(k), out={v:2,investors:INV,asof:j.asof,generated_at:j.generated_at,days:j.days,inv_days:{"사모":j.days.length,"외국인":0,"연기금":0},markets:{}};
+  for(const m of Object.keys(j.markets)){
+    const M=j.markets[m];
+    out.markets[m]={totals:{"사모":M.totals,"외국인":M.totals.map(()=>null),"연기금":M.totals.map(()=>null)},
+      rows:M.rows.map(r=>[r[c("code")],r[c("name")],r[c("close")],r[c("chg")],r[c("tv1")],null,null,
+        [r[c("na1")],r[c("na5")],r[c("na20")],r[c("streak")],(r[c("hist")]||[]).map(v=>Math.round(v/1e6))],0,0])};
+  }
+  return out;
+}
+
+/* 행: r = [code,name,close,chg,tv1,tv5,tv20, 사모,외국인,연기금], 투자자 칸 = [na1,na5,na20,streak,hist(백만원)] */
+const W={"1":0,"5":1,"20":2};
+const cell=(r,i)=>r[7+i]||null;
+const na=(r,i)=>{const c=cell(r,i);return c?c[W[st.win]]:0};
+const tv=r=>r[4+W[st.win]];
+const selIdx=()=>[0,1,2].filter(i=>st.sel[i]);
+
+function ovInfo(r, side){                 // side: 1 순매수, -1 순매도
+  const ids=selIdx(), hit=ids.filter(i=>side*na(r,i)>0);
+  const sum=hit.reduce((a,i)=>a+na(r,i),0), t=tv(r);
+  let run=0; const L=D.days.length;       // 동반 연속: 기준일부터 거꾸로, 고른 주체 중 2곳 이상이 같은 방향인 날
+  for(let k=L-1;k>=0;k--){
+    const n=ids.filter(i=>{const c=cell(r,i);return c&&side*c[4][k]>0}).length;
+    if(n>=2) run++; else break;
+  }
+  return {hit, n:hit.length, sum, str: t? Math.abs(sum)/t*100 : null, run};
+}
+
+function seg(id,key,after){
+  $(id).addEventListener("click",e=>{
+    const b=e.target.closest("button"); if(!b) return;
+    $(id).querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+    st[key]=b.dataset.v; st.open=null; if(after) after(); render();
   });
 }
-seg("#mkt","mkt"); seg("#win","win");
-$("#q").addEventListener("input", e=>{st.q=e.target.value.trim(); st.open=null; render();});
+seg("#view","view",syncChips); seg("#mkt","mkt"); seg("#win","win");
+$("#chips").addEventListener("click",e=>{
+  const b=e.target.closest(".chip"); if(!b) return;
+  const i=+b.dataset.i;
+  if(st.sel[i] && selIdx().length<=2){ $("#chipHint").textContent="겹침은 두 곳 이상 골라야 볼 수 있습니다."; return; }
+  st.sel[i]=!st.sel[i]; b.setAttribute("aria-pressed",String(st.sel[i]));
+  $("#chipHint").textContent="두 곳 이상 고르면 함께 순매수·순매도한 종목을 봅니다.";
+  st.open=null; render();
+});
+$("#q").addEventListener("input",e=>{st.q=e.target.value.trim();st.open=null;render();});
+function syncChips(){ $("#chips").hidden = st.view!=="ov"; }
+syncChips();
 
-fetch("data/latest.json?ts="+Date.now())
-  .then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); })
-  .then(j=>{ D=j; header(); render(); })
-  .catch(()=>{ $("#boards").innerHTML = '<p class="empty">아직 수집된 데이터가 없습니다. 저장소 Actions 탭에서 첫 실행이 끝나면 표시됩니다.</p>'; });
+function start(){
+  fetch("data/latest.json?ts="+Date.now())
+    .then(r=>{if(!r.ok)throw new Error(r.status);return r.json();})
+    .then(j=>{D=normalize(j);
+      if(!(D.inv_days["외국인"]>0&&D.inv_days["연기금"]>0)){   // 외국인·연기금 자료가 아직 없으면 사모 순위부터
+        st.view="0"; document.querySelectorAll("#view button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.v==="0"))); syncChips();
+      }
+      header();render();})
+    .catch(()=>{
+      $("#meta").textContent="자료를 받지 못했습니다";
+      $("#lead").innerHTML='자료를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요. <button type="button" class="btn" id="again">다시 불러오기</button>';
+      $("#boards").innerHTML="";
+      $("#again").onclick=()=>{$("#meta").textContent="불러오는 중…";start()};
+    });
+}
+start();
 
 function header(){
-  $("#asof").textContent = dfmt(D.asof);
-  $("#gen").textContent = "갱신 " + D.generated_at.replace("T"," ").slice(0,16) + " KST";
-  $("#sum").innerHTML = ["KOSPI","KOSDAQ"].map(m=>{
-    const t = D.markets[m].totals, v = t[t.length-1];
-    return `<div><span>${m} 사모 순매수 합계 (기준일)</span><strong class="${sgn(v)}">${eok(v)}억원</strong></div>`;
-  }).join("");
-}
-
-const ix = k => D.columns.indexOf(k);
-const labels = () => D.days.map(d=>`${d.slice(4,6)}/${d.slice(6)}`);
-
-function barChart(canvas, valuesWon){
-  const v = valuesWon.map(x=>+(x/EOK).toFixed(1));
-  return new Chart(canvas, {
-    type:"bar",
-    data:{labels:labels(), datasets:[{data:v, backgroundColor:v.map(x=>x>=0?"#F58220":"#9aa3b0"), borderRadius:2}]},
-    options:{responsive:true, maintainAspectRatio:false, animation:false,
-      plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>` ${fmt(c.raw,1)}억원`}}},
-      scales:{x:{grid:{display:false}, ticks:{font:{size:13}}}, y:{grid:{color:"#eef0f3"}, ticks:{font:{size:13}, callback:x=>fmt(x,x%1?1:0)}}}}
-  });
-}
-
-function drawMarketChart(){
-  $("#chartTitle").textContent = `${st.mkt} 사모 일별 순매수 합계 (억원, 최근 ${D.days.length}거래일)`;
-  if(typeof Chart==="undefined") return;
-  if(chart) chart.destroy();
-  chart = barChart($("#chart"), D.markets[st.mkt].totals);
+  $("#meta").innerHTML=`<span>기준일 <b>${dfmt(D.asof)}</b></span><span>갱신 <b>${esc(D.generated_at.replace("T"," ").slice(0,16))} KST</b></span><span>최근 <b>${D.days.length}</b>거래일</span>`;
+  const w=[];
+  const a=new Date(+D.asof.slice(0,4),+D.asof.slice(4,6)-1,+D.asof.slice(6)), old=Math.floor((Date.now()-a)/864e5);
+  if(old>STALE_DAYS) w.push(`기준일이 ${old}일 전입니다. 아래 값은 ${dfmt(D.asof)} 기준입니다.`);
+  const lack=INV.filter(i=>(D.inv_days[i]||0)<D.days.length);
+  if(lack.length) w.push(lack.map(i=>`${i} ${D.inv_days[i]||0}일`).join(" · ")+` 자료만 있습니다(전체 ${D.days.length}거래일). 다음 자동 갱신에서 채워집니다.`);
+  $("#warn").innerHTML=w.map(x=>`<div class="warn">${esc(x)}</div>`).join("");
 }
 
 function winLabel(){
-  const avail = Math.min(+st.win, D.days.length);
-  return avail < +st.win ? `${st.win}일(가용 ${avail}일)` : `${st.win}일`;
+  const avail=Math.min(+st.win,D.days.length);
+  return avail<+st.win?`${st.win}일(가용 ${avail}일)`:`${st.win}일`;
 }
+const winSum=arr=>{const n=+st.win, s=arr.slice(-n); return !s.length||s.some(v=>v==null)?null:s.reduce((a,b)=>a+b,0)};
 
-function rowsHtml(list, kA, rankTop){
-  if(!list.length) return '<tr><td colspan="4" class="empty">해당 종목이 없습니다.</td></tr>';
-  return list.map(([rk,r])=>{
-    const a=r[kA], s=r[ix("streak")], open = st.open===r[0];
-    let h = `<tr class="row${open?" open":""}" tabindex="0" data-code="${r[0]}" aria-expanded="${open}">
-      <td class="rk${rankTop?" top":""}">${rk}</td>
-      <td class="nm" title="${esc(r[1])}">${esc(r[1])}<span class="code">${r[0]}</span></td>
-      <td class="key ${sgn(a)}">${eok(a)}</td>
-      <td class="${sgn(s)}">${s>0?"+"+s:s}</td></tr>`;
-    if(open) h += `<tr class="detail"><td colspan="4">${detailHtml(r)}</td></tr>`;
-    return h;
+function cards(){
+  const T=D.markets[st.mkt].totals;
+  $("#cards").innerHTML=INV.map((nm,i)=>{
+    const v=winSum(T[nm]||[]), on=st.view==="ov"?st.sel[i]:String(i)===st.view;
+    return `<div class="card${on?" on":""}" style="--cc:${CC[i]}"><span class="t">${st.mkt} ${nm} 순매수 합계 · ${winLabel()}</span><span class="n ${sgn(v)}">${v==null?"-":eok(v)+"억"}</span></div>`;
   }).join("");
 }
 
-function detailHtml(r){
-  const w = st.win, tv=r[ix("tv1")], n1=r[ix("na1")], chg=r[ix("chg")];
-  const ratio = tv ? n1/tv*100 : null;
-  const hasHist = ix("hist")>=0 && Array.isArray(r[ix("hist")]);
-  return `<div class="dgrid">
-      <div>${winLabel()} 순매수량<b class="${sgn(r[ix("nv"+w)])}">${pm(r[ix("nv"+w)])}주</b></div>
-      <div>종가 · 등락률<b>${fmt(r[ix("close")])}원 <span class="${sgn(chg)}">${chg==null?"-":pm(chg,2)+"%"}</span></b></div>
-      <div>1일 매수 · 매도<b>${fmt(r[ix("buy1")]/EOK,1)} · ${fmt(r[ix("sell1")]/EOK,1)}억</b></div>
-      <div>거래대금 대비(1일)<b class="${sgn(ratio)}">${ratio==null?"-":pm(ratio,1)+"%"}</b></div>
-    </div>
-    <div class="dchart"><h3>${esc(r[1])} 사모 일별 순매수 (억원, 최근 ${D.days.length}거래일)</h3>
-      ${hasHist ? '<div class="cw"><canvas id="dc"></canvas></div>' : '<p class="empty">다음 자동 갱신 후 표시됩니다.</p>'}</div>
-    <a class="dlink" href="https://finance.naver.com/item/main.naver?code=${r[0]}" target="_blank" rel="noopener">네이버 증권에서 보기</a>`;
+function tags(r, side, ids){
+  return `<span class="tg">${ids.map(i=>{
+    const y=side*na(r,i)>0;
+    return `<i class="${y?"y":""}" style="--cc:${CC[i]}" title="${INV[i]} ${y?(side>0?"순매수":"순매도"):"해당 없음"}">${SH[i]}</i>`;
+  }).join("")}</span>`;
 }
 
-function board(cls, title, list, kA, rankTop){
-  return `<section class="board ${cls}"><h2>${title}</h2>
-    <table><thead><tr><th>#</th><th>종목</th><th>순매수(억원)</th><th>연속</th></tr></thead>
-    <tbody>${rowsHtml(list, kA, rankTop)}</tbody></table></section>`;
+function lead(){
+  const rows=D.markets[st.mkt].rows, ids=selIdx(), names=ids.map(i=>INV[i]).join("·");
+  if(st.view==="ov"){
+    const b=rows.map(r=>[r,ovInfo(r,1)]).filter(x=>x[1].n>=2);
+    const full=b.filter(x=>x[1].n===ids.length).sort((x,y)=>(y[1].str??-1)-(x[1].str??-1));
+    const top=full[0];
+    $("#lead").innerHTML=`<b>결론</b>: ${st.mkt} ${winLabel()} 기준, ${esc(names)} ${ids.length}곳이 모두 순매수한 종목은 <b>${full.length}개</b>`+
+      (top?`이고 강도 1위는 <b>${esc(top[0][1])}</b>(거래대금의 ${fmt(top[1].str,1)}%, 합계 ${eok(top[1].sum)}억원)입니다.`:"입니다.")+
+      (ids.length>2?` 2곳 이상 겹친 종목은 ${b.length}개입니다.`:"");
+  } else {
+    const i=+st.view, list=rows.filter(r=>na(r,i)>0).sort((a,b)=>na(b,i)-na(a,i)), t=list[0];
+    const both=list.slice(0,TOPN).filter(r=>[0,1,2].filter(k=>k!==i&&na(r,k)>0).length===2).length;
+    $("#lead").innerHTML=`<b>결론</b>: ${st.mkt} ${winLabel()} ${INV[i]} 순매수 1위는 `+(t?`<b>${esc(t[1])}</b>(${eok(na(t,i))}억원)`:"없음")+
+      `. 순매수 상위 ${TOPN}개 중 나머지 두 주체도 함께 산 종목은 <b>${both}개</b>입니다.`;
+  }
 }
+
+/* ── 표 ── */
+function singleRows(list, i, rankTop){
+  if(!list.length) return '<tr><td colspan="5" class="empty">해당 종목이 없습니다.</td></tr>';
+  return list.map(([rk,r])=>{
+    const a=na(r,i), c=cell(r,i), s=c?c[3]:0, open=st.open===r[0];
+    let h=`<tr class="row${open?" open":""}" tabindex="0" data-code="${r[0]}" aria-expanded="${open}">
+      <td class="rk${rankTop&&rk<=5?" top":""}">${rk}</td>
+      <td class="nm l" title="${esc(r[1])}">${esc(r[1])}<span class="code">${r[0]}</span></td>
+      <td class="key ${sgn(a)}">${eok(a)}</td>
+      <td class="${sgn(s)}">${s>0?"+"+s:s}</td>
+      <td>${tags(r, a>=0?1:-1, [0,1,2].filter(k=>k!==i))}</td></tr>`;
+    if(open) h+=`<tr class="detail"><td colspan="5">${detailHtml(r)}</td></tr>`;
+    return h;
+  }).join("");
+}
+function ovRow(rk, r, o, side, rankTop){
+  const open=st.open===r[0];
+  let h=`<tr class="row${open?" open":""}" tabindex="0" data-code="${r[0]}" aria-expanded="${open}">
+    <td class="rk${rankTop&&rk<=5?" top":""}">${rk}</td>
+    <td class="nm l" title="${esc(r[1])}">${esc(r[1])}<span class="code">${r[0]}</span></td>
+    <td>${tags(r, side, selIdx())}</td>
+    <td class="key ${o.n?(side>0?"up":"dn"):""}">${o.str==null||!o.n?"-":fmt(o.str,1)}</td>
+    <td class="${sgn(o.sum)}">${o.n?eok(o.sum):"-"}</td>
+    <td>${o.run||"-"}</td></tr>`;
+  if(open) h+=`<tr class="detail"><td colspan="6">${detailHtml(r)}</td></tr>`;
+  return h;
+}
+function board(cls,title,head,body){
+  return `<section class="board ${cls}"><h3>${title}</h3><div class="scroll"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div></section>`;
+}
+const HS='<th class="rk">#</th><th class="l">종목</th><th>순매수(억)</th><th>연속</th><th>함께</th>';
+const HO='<th class="rk">#</th><th class="l">종목</th><th>겹침</th><th>강도(%)</th><th>합계(억)</th><th>동반<br>연속</th>';
+const NONE='<tr><td colspan="6" class="empty">해당 종목이 없습니다.</td></tr>';
 
 function render(){
   if(!D) return;
-  drawMarketChart();
-  const kA = ix("na"+st.win);
-  const all = D.markets[st.mkt].rows;
-  const box = $("#boards");
-  if(st.q){
-    const q = st.q.toLowerCase();
-    const found = all.filter(r=> r[0].includes(q) || r[1].toLowerCase().includes(q))
-      .sort((a,b)=>b[kA]-a[kA]).slice(0,50).map(r=>["",r]);
-    box.className = "boards single";
-    box.innerHTML = board("find", `${st.mkt} 검색 결과 · ${found.length}종목 · ${winLabel()}`, found, kA, false);
+  cards(); lead(); drawMarketChart();
+  const all=D.markets[st.mkt].rows, box=$("#boards");
+  const q=st.q.toLowerCase(), match=r=>r[0].includes(q)||r[1].toLowerCase().includes(q);
+  const rank=(a,b)=>(b.o.n-a.o.n)||((b.o.str??-1)-(a.o.str??-1));
+  if(st.view==="ov"){
+    const nm=selIdx().map(i=>INV[i]).join("·");
+    if(q){
+      const f=all.filter(match).map(r=>{const p=ovInfo(r,1),n=ovInfo(r,-1);return p.n>=n.n?{r,o:p,s:1}:{r,o:n,s:-1}}).sort(rank).slice(0,50);
+      box.className="boards single";
+      box.innerHTML=board("find",`${st.mkt} 검색 결과 · ${f.length}종목 · ${winLabel()} · 많이 겹친 방향 기준`,HO,
+        f.map(x=>ovRow("",x.r,x.o,x.s,false)).join("")||NONE);
+    } else {
+      const top=side=>all.map(r=>({r,o:ovInfo(r,side)})).filter(x=>x.o.n>=2).sort(rank).slice(0,TOPN);
+      const buy=top(1), sell=top(-1);
+      box.className="boards";
+      box.innerHTML=board("buy",`${st.mkt} 동반 순매수 · ${esc(nm)} · ${winLabel()}`,HO,buy.map((x,k)=>ovRow(k+1,x.r,x.o,1,true)).join("")||NONE.replace("해당 종목이","두 곳 이상 겹친 종목이"))
+                   +board("sell",`${st.mkt} 동반 순매도 · ${esc(nm)} · ${winLabel()}`,HO,sell.map((x,k)=>ovRow(k+1,x.r,x.o,-1,true)).join("")||NONE.replace("해당 종목이","두 곳 이상 겹친 종목이"));
+    }
   } else {
-    const buy = all.filter(r=>r[kA]>0).sort((a,b)=>b[kA]-a[kA]).slice(0,TOPN).map((r,i)=>[i+1,r]);
-    const sell = all.filter(r=>r[kA]<0).sort((a,b)=>a[kA]-b[kA]).slice(0,TOPN).map((r,i)=>[i+1,r]);
-    box.className = "boards";
-    box.innerHTML = board("buy", `${st.mkt} 순매수 상위 ${TOPN} · ${winLabel()}`, buy, kA, true)
-                  + board("sell", `${st.mkt} 순매도 상위 ${TOPN} · ${winLabel()}`, sell, kA, true);
+    const i=+st.view;
+    if(q){
+      const f=all.filter(match).sort((a,b)=>na(b,i)-na(a,i)).slice(0,50).map(r=>["",r]);
+      box.className="boards single";
+      box.innerHTML=board("find",`${st.mkt} ${INV[i]} 검색 결과 · ${f.length}종목 · ${winLabel()}`,HS,singleRows(f,i,false));
+    } else {
+      const buy=all.filter(r=>na(r,i)>0).sort((a,b)=>na(b,i)-na(a,i)).slice(0,TOPN).map((r,k)=>[k+1,r]);
+      const sell=all.filter(r=>na(r,i)<0).sort((a,b)=>na(a,i)-na(b,i)).slice(0,TOPN).map((r,k)=>[k+1,r]);
+      box.className="boards";
+      box.innerHTML=board("buy",`${st.mkt} ${INV[i]} 순매수 상위 ${TOPN} · ${winLabel()}`,HS,singleRows(buy,i,true))
+                   +board("sell",`${st.mkt} ${INV[i]} 순매도 상위 ${TOPN} · ${winLabel()}`,HS,singleRows(sell,i,true));
+    }
   }
-  if(dchart){ dchart.destroy(); dchart = null; }
-  const c = $("#dc");
-  if(c && typeof Chart!=="undefined"){
-    const r = all.find(x=>x[0]===st.open);
-    if(r) dchart = barChart(c, r[ix("hist")]);
-  }
+}
+
+/* ── 상세 ── */
+function detailHtml(r){
+  const w=W[st.win], chg=r[3], t=tv(r);
+  const rows=[0,1,2].map(i=>{
+    const c=cell(r,i), v=c?c[w]:0, ratio=t&&c?v/t*100:null;
+    return `<tr><td class="l" style="color:${HEX[i]};font-weight:800">${INV[i]}</td><td class="${sgn(v)}">${c?eok(v):"-"}</td><td class="${sgn(ratio)}">${ratio==null?"-":pm(ratio,1)+"%"}</td><td class="${sgn(c?c[3]:0)}">${c?(c[3]>0?"+"+c[3]:c[3]):"-"}</td></tr>`;
+  }).join("");
+  const series=[0,1,2].map(i=>{const c=cell(r,i);return {c:HEX[i],n:INV[i],v:c?c[4].map(x=>x/100):D.days.map(()=>0)}});
+  return `<div class="dgrid">
+      <div>종가 · 등락률<b>${fmt(r[2])}원 <span class="${sgn(chg)}">${chg==null?"-":pm(chg,2)+"%"}</span></b></div>
+      <div>${winLabel()} 거래대금<b>${t?fmt(t/EOK,0)+"억":"-"}</b></div>
+    </div>
+    <div class="scroll"><table class="dinv"><thead><tr><th class="l">${winLabel()}</th><th>순매수(억)</th><th>거래대금 대비</th><th>연속</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="legend">${INV.map((n,i)=>`<span style="--cc:${HEX[i]}">${n}</span>`).join("")}<span style="--cc:transparent">일별 순매수(억원)</span></div>
+    <div class="svgbox" role="img" aria-label="${esc(r[1])} 투자자별 일별 순매수 막대그래프">${barsSvg(series)}</div>
+    <a class="dlink" href="https://finance.naver.com/item/main.naver?code=${r[0]}" target="_blank" rel="noopener">네이버 증권에서 보기 ↗</a>`;
+}
+
+/* ── 인라인 SVG 막대그래프 (외부 차트 도구 없이) ── */
+function niceStep(x){const p=Math.pow(10,Math.floor(Math.log10(x)));const f=x/p;return (f<=1?1:f<=2?2:f<=5?5:10)*p}
+function barsSvg(series){
+  const L=D.days.length, Wd=720, Ht=230, pl=58, pr=8, pt=10, pb=28, iw=Wd-pl-pr, ih=Ht-pt-pb;
+  const vals=series.flatMap(s=>s.v.filter(v=>v!=null));
+  let mx=Math.max(0,...vals), mn=Math.min(0,...vals); if(mx===mn) mx=1;
+  const step=niceStep((mx-mn)/4); mx=Math.ceil(mx/step)*step; mn=Math.floor(mn/step)*step;
+  const y=v=>pt+(mx-v)/(mx-mn)*ih, gw=iw/L, bw=Math.max(1.5,(gw*0.8)/series.length);
+  let g="";
+  for(let v=mn;v<=mx+step/1e6;v+=step){const z=Math.abs(v)<step/1e6, yy=y(v).toFixed(1);
+    g+=`<line x1="${pl}" x2="${Wd-pr}" y1="${yy}" y2="${yy}" stroke="${z?"#8A939C":"#E8ECF0"}" stroke-width="${z?1.3:1}"/><text x="${pl-6}" y="${(+yy+5).toFixed(1)}" text-anchor="end" font-size="15" fill="#5B6670">${fmt(z?0:v,step<1?1:0)}</text>`}
+  series.forEach((s,si)=>s.v.forEach((v,k)=>{
+    if(v==null||v===0) return;
+    const x=pl+k*gw+gw*0.1+si*bw, y0=y(0), y1=y(v);
+    g+=`<rect x="${x.toFixed(1)}" y="${Math.min(y0,y1).toFixed(1)}" width="${Math.max(1,bw-0.6).toFixed(1)}" height="${Math.max(0.8,Math.abs(y1-y0)).toFixed(1)}" fill="${s.c}"><title>${D.days[k].slice(4,6)}/${D.days[k].slice(6)} ${s.n} ${pm(v,1)}억원</title></rect>`;
+  }));
+  const every=L>10?Math.ceil(L/5):1;
+  D.days.forEach((d,k)=>{ if((L-1-k)%every===0) g+=`<text x="${(pl+k*gw+gw/2).toFixed(1)}" y="${Ht-7}" text-anchor="middle" font-size="15" fill="#5B6670">${d.slice(4,6)}/${d.slice(6)}</text>`; });
+  return `<svg viewBox="0 0 ${Wd} ${Ht}" preserveAspectRatio="xMidYMid meet">${g}</svg>`;
+}
+
+function drawMarketChart(){
+  const T=D.markets[st.mkt].totals, ids=st.view==="ov"?selIdx():[+st.view];
+  $("#chartTitle").textContent=`${st.mkt} ${ids.map(i=>INV[i]).join("·")} 일별 순매수 합계 (억원, 최근 ${D.days.length}거래일)`;
+  $("#chartLegend").innerHTML=ids.map(i=>`<span style="--cc:${HEX[i]}">${INV[i]}</span>`).join("");
+  $("#chart").innerHTML=barsSvg(ids.map(i=>({c:HEX[i],n:INV[i],v:(T[INV[i]]||[]).map(v=>v==null?null:+(v/EOK).toFixed(1))})));
 }
 
 function toggle(tr){
   if(!tr) return;
-  const code = tr.dataset.code;
-  st.open = st.open===code ? null : code;
+  const code=tr.dataset.code;
+  st.open=st.open===code?null:code;
   render();
-  const again = document.querySelector(`tr.row[data-code="${code}"]`);
+  const again=document.querySelector(`tr.row[data-code="${code}"]`);
   if(again) again.focus({preventScroll:true});
 }
-$("#boards").addEventListener("click", e=>toggle(e.target.closest("tr.row")));
-$("#boards").addEventListener("keydown", e=>{
-  if(e.key==="Enter"||e.key===" "){ const tr=e.target.closest("tr.row"); if(tr){ e.preventDefault(); toggle(tr);} }
+$("#boards").addEventListener("click",e=>{ if(e.target.closest("a")) return; toggle(e.target.closest("tr.row")); });
+$("#boards").addEventListener("keydown",e=>{
+  if(e.key==="Enter"||e.key===" "){const tr=e.target.closest("tr.row"); if(tr){e.preventDefault();toggle(tr);}}
 });
 </script>
 <!-- sj-tour: 사용법 안내 (공용 /tour/tour.js) -->
 <script>
-window.SJ_TOUR={key:'samo-flow',
-pages:{main:{label:'사모펀드 수급',steps:[
-{sel:'#sum',k:'요약',h:'시장 전체 사모 순매수',p:'기준일 KOSPI·KOSDAQ 전체 사모펀드 순매수 합계(억원)입니다. 오른쪽 위에 기준일과 갱신 시각이 나옵니다.'},
-{sel:'#mkt',k:'시장',h:'시장 고르기',p:'KOSPI · KOSDAQ 순위를 바꿔 봅니다.'},
-{sel:'#win',k:'기간',h:'집계 기간',p:'1일 · 5일 · 20일 누적 순매수로 순위를 매깁니다. 5일·20일은 일별 순매수의 단순 합계입니다.'},
-{sel:'#q',k:'검색',h:'종목 검색',p:'종목명이나 코드로 순위표를 걸러 봅니다.'},
-{sel:'#boards .board',k:'순위',h:'순매수 · 순매도 순위표',p:'사모펀드가 많이 산 종목과 많이 판 종목을 나란히 봅니다. \'연속\'은 기준일부터 거꾸로 센 연속 순매수(+)·순매도(−) 일수입니다.'},
-{sel:'#boards tr.row',k:'상세',h:'종목 눌러 상세 보기',p:'종목 줄을 누르면 종가·매수/매도 금액·거래대금 대비 비율과 최근 거래일 사모 일별 순매수 막대그래프, 네이버 증권 링크가 펼쳐집니다.'},
-{sel:'.chartbox',k:'차트',h:'시장 일별 추이',p:'선택한 시장 전체의 사모 일별 순매수 합계(억원) 막대그래프입니다.'}
+window.SJ_TOUR={key:'samo-flow',btn:'header.top .hd',btnStyle:'margin-left:auto;align-self:flex-end;flex:none',btnDark:true,
+pages:{main:{label:'투자자 수급',steps:[
+{sel:'#lead',k:'결론',h:'① 한눈에 보는 결론',p:'고른 시장·기간 기준으로 여러 주체가 함께 산 종목 수와 강도 1위를 한 줄로 보여 줍니다. 기준일은 맨 위에 있습니다.'},
+{sel:'#cards',k:'합계',h:'② 주체별 시장 전체 순매수',p:'사모·외국인·연기금이 시장 전체에서 산 금액(+)과 판 금액(−)입니다. 기간 단추를 바꾸면 5일·20일 합계로 바뀝니다.'},
+{sel:'#view',k:'보기',h:'③ 주체 고르기',p:'사모·외국인·연기금을 누르면 그 주체의 순매수·순매도 순위를, <b>겹침</b>을 누르면 여러 주체가 함께 사고판 종목을 봅니다. 주체별 순위의 <b>함께</b> 칸은 나머지 두 주체도 같은 방향이었는지 색으로 보여 줍니다.'},
+{sel:'#chips',k:'겹침',h:'④ 겹쳐 볼 주체',p:'겹침에서 비교할 주체를 두 곳 이상 고릅니다. 예를 들어 외국인·연기금만 고르면 두 곳이 함께 산 종목만 봅니다.',when:function(){var c=document.querySelector('#chips');return !!c&&!c.hidden}},
+{sel:'#boards .board',k:'순위',h:'⑤ 겹침 표 읽는 법',p:'<b>사·외·연</b> 칸이 색으로 채워진 수가 겹침 수입니다. <b>강도</b>는 함께 산 금액이 그 종목 거래대금의 몇 %인지로, 높을수록 그 주체들의 매수가 거래에서 큰 몫을 차지했다는 뜻입니다. 거래가 적은 종목은 강도가 크게 나오니 합계(억원)를 같이 봅니다.'},
+{sel:'#boards tr.row',k:'상세',h:'⑥ 종목 눌러 상세 보기',p:'종목 줄을 누르면 주체별 순매수·거래대금 대비 비율·연속일과 최근 거래일 주체별 일별 순매수 막대그래프가 펼쳐집니다.'},
+{sel:'#method',k:'계산법',h:'⑦ 계산법과 한계',p:'겹침·강도·동반 연속을 어떻게 셌는지 적어 두었습니다. KRX 공표 순매수대금을 더하고 나눈 계산값이며, NXT(대체거래소) 체결분은 빠질 수 있습니다.'}
 ]}}};
 </script>
-<script src="/tour/tour.js?v=1" defer></script>
+<script src="/tour/tour.js?v=7" defer></script>
 <!-- /sj-tour -->
-<script src="https://bluelagoon1222.github.io/visits.js?v=1" defer></script>
+<!-- 의견함 --><script id="sjfb-js" src="/feedback/feedback.js?v=4" defer></script>
+<!-- 새로고침 --><script id="sjrf-js" src="/refresh/refresh.js?v=5" defer></script>
+<!-- today visits --><script src="/visits.js?v=2" defer></script>
 </body>
 </html>
