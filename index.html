@@ -150,6 +150,7 @@ footer{border-top:1px solid var(--line);padding:16px 0 28px;color:var(--sub);fon
   <div class="ctrl" id="ctrl2">
     <div class="seg" id="mkt" role="group" aria-label="시장"><button aria-pressed="true" data-v="KOSPI">KOSPI</button><button aria-pressed="false" data-v="KOSDAQ">KOSDAQ</button></div>
     <div class="seg" id="win" role="group" aria-label="기간"><button aria-pressed="true" data-v="1">1일</button><button aria-pressed="false" data-v="5">5일</button><button aria-pressed="false" data-v="20">20일</button></div>
+    <div class="seg" id="sort" role="group" aria-label="겹침 정렬"><button aria-pressed="true" data-v="str">강도순</button><button aria-pressed="false" data-v="amt">금액순</button></div>
     <input type="search" id="q" placeholder="종목명·코드 검색" aria-label="종목 검색">
   </div>
 
@@ -166,7 +167,7 @@ footer{border-top:1px solid var(--line);padding:16px 0 28px;color:var(--sub);fon
     <table>
       <tr><th>겹침</th><td>고른 주체 가운데 같은 기간(1·5·20일)에 순매수한 곳의 수. <b>사</b>·<b>외</b>·<b>연</b> 칸이 색으로 채워지면 그 주체가 순매수(순매도 표에서는 순매도)했다는 뜻 [계산값]</td></tr>
       <tr><th>강도(%)</th><td>함께 순매수한 주체들의 순매수대금 합계 ÷ 같은 기간 그 종목의 KRX 거래대금 × 100. 그 종목 거래 중 몇 %를 그 주체들이 함께 사들였는지를 뜻함(거래대금은 한쪽 방향 체결 금액이라 이론상 100%를 넘지 않음) [계산값]</td></tr>
-      <tr><th>순서</th><td>겹침 수가 많은 종목이 먼저, 겹침 수가 같으면 강도가 높은 종목이 먼저</td></tr>
+      <tr><th>순서</th><td>겹침 수가 많은 종목이 먼저. 겹침 수가 같으면 <b>강도순</b>은 강도가 높은 종목, <b>금액순</b>은 합계(억원)가 큰 종목이 먼저. 강도순에서는 함께 산(판) 금액 합계가 10억원 미만인 종목을 빼서 거래가 아주 적은 종목이 위를 차지하지 않게 함</td></tr>
       <tr><th>동반 연속</th><td>기준일부터 거꾸로 세어, 고른 주체 중 두 곳 이상이 같은 날 함께 순매수(순매도)한 날이 며칠 이어졌는지 [계산값]</td></tr>
       <tr><th>합계(억원)</th><td>함께 순매수(순매도)한 주체들의 순매수대금 합계</td></tr>
     </table>
@@ -190,9 +191,9 @@ footer{border-top:1px solid var(--line);padding:16px 0 28px;color:var(--sub);fon
 </div></footer>
 
 <script>
-const EOK=1e8, TOPN=30, STALE_DAYS=4;
+const EOK=1e8, TOPN=30, STALE_DAYS=4, MINSUM=10*EOK;   // 강도순에서는 함께 산 금액이 10억원 미만인 종목을 뺀다
 const INV=["사모","외국인","연기금"], SH=["사","외","연"], CC=["var(--c0)","var(--c1)","var(--c2)"], HEX=["#F58220","#043B72","#1E7B4B"];
-const st={view:"ov", sel:[true,true,true], mkt:"KOSPI", win:"1", q:"", open:null};
+const st={view:"ov", sel:[true,true,true], mkt:"KOSPI", win:"1", sort:"str", q:"", open:null};
 let D=null;
 const $=s=>document.querySelector(s);
 const fmt=(v,d=0)=>v==null?"-":v.toLocaleString("ko-KR",{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -240,7 +241,7 @@ function seg(id,key,after){
     st[key]=b.dataset.v; st.open=null; if(after) after(); render();
   });
 }
-seg("#view","view",syncChips); seg("#mkt","mkt"); seg("#win","win");
+seg("#view","view",syncChips); seg("#mkt","mkt"); seg("#win","win"); seg("#sort","sort");
 $("#chips").addEventListener("click",e=>{
   const b=e.target.closest(".chip"); if(!b) return;
   const i=+b.dataset.i;
@@ -250,7 +251,7 @@ $("#chips").addEventListener("click",e=>{
   st.open=null; render();
 });
 $("#q").addEventListener("input",e=>{st.q=e.target.value.trim();st.open=null;render();});
-function syncChips(){ $("#chips").hidden = st.view!=="ov"; }
+function syncChips(){ $("#chips").hidden = st.view!=="ov"; $("#sort").hidden = st.view!=="ov"; }
 syncChips();
 
 function start(){
@@ -305,10 +306,10 @@ function lead(){
   const rows=D.markets[st.mkt].rows, ids=selIdx(), names=ids.map(i=>INV[i]).join("·");
   if(st.view==="ov"){
     const b=rows.map(r=>[r,ovInfo(r,1)]).filter(x=>x[1].n>=2);
-    const full=b.filter(x=>x[1].n===ids.length).sort((x,y)=>(y[1].str??-1)-(x[1].str??-1));
-    const top=full[0];
+    const full=b.filter(x=>x[1].n===ids.length);
+    const top=full.filter(x=>Math.abs(x[1].sum)>=MINSUM).sort((x,y)=>(y[1].str??-1)-(x[1].str??-1))[0];
     $("#lead").innerHTML=`<b>결론</b>: ${st.mkt} ${winLabel()} 기준, ${esc(names)} ${ids.length}곳이 모두 순매수한 종목은 <b>${full.length}개</b>`+
-      (top?`이고 강도 1위는 <b>${esc(top[0][1])}</b>(거래대금의 ${fmt(top[1].str,1)}%, 합계 ${eok(top[1].sum)}억원)입니다.`:"입니다.")+
+      (top?`이고 강도 1위(합계 10억원 이상)는 <b>${esc(top[0][1])}</b>(거래대금의 ${fmt(top[1].str,1)}%, 합계 ${eok(top[1].sum)}억원)입니다.`:"입니다.")+
       (ids.length>2?` 2곳 이상 겹친 종목은 ${b.length}개입니다.`:"");
   } else {
     const i=+st.view, list=rows.filter(r=>na(r,i)>0).sort((a,b)=>na(b,i)-na(a,i)), t=list[0];
@@ -357,7 +358,8 @@ function render(){
   cards(); lead(); drawMarketChart();
   const all=D.markets[st.mkt].rows, box=$("#boards");
   const q=st.q.toLowerCase(), match=r=>r[0].includes(q)||r[1].toLowerCase().includes(q);
-  const rank=(a,b)=>(b.o.n-a.o.n)||((b.o.str??-1)-(a.o.str??-1));
+  const rank=(a,b)=>(b.o.n-a.o.n)||(st.sort==="amt"?Math.abs(b.o.sum)-Math.abs(a.o.sum):(b.o.str??-1)-(a.o.str??-1));
+  const big=x=>st.sort==="amt"||Math.abs(x.o.sum)>=MINSUM;
   if(st.view==="ov"){
     const nm=selIdx().map(i=>INV[i]).join("·");
     if(q){
@@ -366,11 +368,12 @@ function render(){
       box.innerHTML=board("find",`${st.mkt} 검색 결과 · ${f.length}종목 · ${winLabel()} · 많이 겹친 방향 기준`,HO,
         f.map(x=>ovRow("",x.r,x.o,x.s,false)).join("")||NONE);
     } else {
-      const top=side=>all.map(r=>({r,o:ovInfo(r,side)})).filter(x=>x.o.n>=2).sort(rank).slice(0,TOPN);
+      const top=side=>all.map(r=>({r,o:ovInfo(r,side)})).filter(x=>x.o.n>=2&&big(x)).sort(rank).slice(0,TOPN);
       const buy=top(1), sell=top(-1);
       box.className="boards";
-      box.innerHTML=board("buy",`${st.mkt} 동반 순매수 · ${esc(nm)} · ${winLabel()}`,HO,buy.map((x,k)=>ovRow(k+1,x.r,x.o,1,true)).join("")||NONE.replace("해당 종목이","두 곳 이상 겹친 종목이"))
-                   +board("sell",`${st.mkt} 동반 순매도 · ${esc(nm)} · ${winLabel()}`,HO,sell.map((x,k)=>ovRow(k+1,x.r,x.o,-1,true)).join("")||NONE.replace("해당 종목이","두 곳 이상 겹친 종목이"));
+      const how=st.sort==="amt"?"금액순":"강도순";
+      box.innerHTML=board("buy",`${st.mkt} 동반 순매수 · ${esc(nm)} · ${winLabel()} · ${how}`,HO,buy.map((x,k)=>ovRow(k+1,x.r,x.o,1,true)).join("")||NONE.replace("해당 종목이","두 곳 이상 겹친 종목이"))
+                   +board("sell",`${st.mkt} 동반 순매도 · ${esc(nm)} · ${winLabel()} · ${how}`,HO,sell.map((x,k)=>ovRow(k+1,x.r,x.o,-1,true)).join("")||NONE.replace("해당 종목이","두 곳 이상 겹친 종목이"));
     }
   } else {
     const i=+st.view;
